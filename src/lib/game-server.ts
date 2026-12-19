@@ -129,6 +129,13 @@ export function makeEvent(e: Omit<LastEvent, 'id' | 'at'>): LastEvent {
   return { ...e, id: crypto.randomUUID(), at: Date.now() };
 }
 
+/** Daftar ID pemain yang sudah memakai 1x kesempatan menebak di Sesi Menunjuk aktif. */
+export function getGuessedIds(room: Pick<RoomRow, 'phase' | 'last_event'>): string[] {
+  if (room.phase !== 'pointing') return [];
+  const raw = room.last_event?.guessedIds;
+  return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
+}
+
 /** Akhiri permainan: pemenang (pemain terakhir bertahan) mendapat +20. */
 export async function finishGame(code: string, winner: PlayerRow | undefined, extra?: Partial<LastEvent>) {
   if (winner) {

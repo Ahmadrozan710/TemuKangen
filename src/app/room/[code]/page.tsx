@@ -387,8 +387,20 @@ function PointPanel({
   act: (action: string, payload?: Record<string, unknown>) => Promise<void>;
 }) {
   const me = state.me!;
+  const alreadyGuessed = (state.room.guessed_player_ids ?? []).includes(me.id);
   const myGuess = state.guesses.find((g) => g.guesser_id === me.id);
   const targets = state.players.filter((p) => p.status === 'active' && p.id !== me.id);
+
+  if (alreadyGuessed) {
+    return (
+      <Card>
+        <p className="text-sm font-semibold text-teal-300">Kesempatan menebak sudah digunakan</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-200">
+          Setiap pemain hanya mendapat maksimal 1 kali menebak di satu sesi menunjuk. Tunggu sesi ini selesai atau lanjut ke putaran ciri-ciri berikutnya.
+        </p>
+      </Card>
+    );
+  }
 
   if (myGuess) {
     const pos = state.guesses.findIndex((g) => g.id === myGuess.id) + 1;
@@ -414,10 +426,17 @@ function PointPanel({
 
   return (
     <Card>
-      <SectionTitle>Pilih pemain yang ingin ditebak</SectionTitle>
-      <ul className="divide-y divide-slate-700">
+      <SectionTitle
+        action={<span className="text-xs font-medium text-teal-300">Maks. 1x tebak</span>}
+      >
+        Pilih pemain yang ingin ditebak
+      </SectionTitle>
+      <ul className="space-y-2">
         {targets.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+          <li
+            key={p.id}
+            className="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-900/50 px-3.5 py-2.5"
+          >
             <Avatar name={p.name} />
             <span className="min-w-0 flex-1 truncate text-base font-medium text-white">{p.name}</span>
             <Button variant="secondary" size="sm" disabled={busy} onClick={() => act('guess', { targetId: p.id })}>

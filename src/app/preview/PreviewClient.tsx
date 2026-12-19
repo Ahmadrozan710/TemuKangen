@@ -271,10 +271,17 @@ export default function PreviewClient() {
                     </Card>
                   ) : (
                     <Card>
-                      <SectionTitle>Pilih pemain yang ingin ditebak</SectionTitle>
-                      <ul className="divide-y divide-slate-700">
+                      <SectionTitle
+                        action={<span className="text-xs font-medium text-teal-300">Maks. 1x tebak</span>}
+                      >
+                        Pilih pemain yang ingin ditebak
+                      </SectionTitle>
+                      <ul className="space-y-2">
                         {[SAMPLE_PLAYERS[0], SAMPLE_PLAYERS[2]].map((p) => (
-                          <li key={p.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                          <li
+                            key={p.id}
+                            className="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-900/50 px-3.5 py-2.5"
+                          >
                             <Avatar name={p.name} />
                             <span className="min-w-0 flex-1 truncate text-base font-medium text-white">
                               {p.name}

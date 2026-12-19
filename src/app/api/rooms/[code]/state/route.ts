@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getGuesses, getPlayers, getRoom, getSecrets, errorResponse, normalizeCode } from '@/lib/game-server';
+import {
+  getGuessedIds,
+  getGuesses,
+  getPlayers,
+  getRoom,
+  getSecrets,
+  errorResponse,
+  normalizeCode,
+} from '@/lib/game-server';
 import type { RoomState } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +45,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
 
     const revealAll = room.phase === 'finished';
     const inGame = room.phase !== 'lobby';
+    const guessedPlayerIds = getGuessedIds(room);
 
     const state: RoomState = {
       room: {
@@ -49,7 +58,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
         round: room.round,
         game_number: room.game_number,
         winner_id: room.winner_id,
-        last_event: room.last_event,
+        last_event: room.last_event?.id ? room.last_event : null,
+        guessed_player_ids: guessedPlayerIds,
         version: room.version,
       },
       players: players.map((p) => ({

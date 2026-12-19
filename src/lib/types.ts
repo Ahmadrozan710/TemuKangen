@@ -9,6 +9,8 @@ export interface LastEvent {
   word?: string | null;
   winnerName?: string | null;
   at: number;
+  /** Disimpan di JSONB last_event agar tidak perlu migrasi kolom DB tambahan */
+  guessedIds?: string[];
 }
 
 export interface PublicRoom {
@@ -22,6 +24,8 @@ export interface PublicRoom {
   game_number: number;
   winner_id: string | null;
   last_event: LastEvent | null;
+  /** Daftar ID pemain yang sudah memakai jatah 1x menebak pada Sesi Menunjuk saat ini */
+  guessed_player_ids: string[];
   version: number;
 }
 

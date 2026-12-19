@@ -79,15 +79,15 @@ export function SpeakerBanner({ speaker, isMe }: { speaker: PublicPlayer | undef
   if (!speaker) return null;
   if (isMe) {
     return (
-      <div className="animate-fadeIn rounded-2xl border border-amber-400/60 bg-amber-500/20 p-4 shadow-md">
+      <div className="animate-fadeIn rounded-2xl border border-teal-400/60 bg-slate-800 p-4 shadow-md ring-1 ring-teal-400/25">
         <div className="flex items-center gap-3.5">
           <ArtThumb src="/assets/speaker-turn.png" alt="Giliran bicara" size="md" />
           <div className="min-w-0 flex-1">
-            <span className="inline-block rounded-md bg-amber-400 px-2 py-0.5 text-xs font-bold text-slate-950">
+            <span className="inline-block rounded-md bg-teal-400 px-2 py-0.5 text-xs font-bold text-slate-950">
               Giliran kamu
             </span>
             <p className="mt-1 text-lg font-semibold text-white">Sebutkan 1 ciri-ciri katamu</p>
-            <p className="text-sm text-amber-100">Sampaikan secara lisan di Google Meet.</p>
+            <p className="text-sm text-slate-200">Sampaikan secara lisan di Google Meet.</p>
           </div>
         </div>
       </div>
@@ -125,7 +125,7 @@ export function TurnOrder({
 }) {
   const map = new Map(players.map((p) => [p.id, p]));
   return (
-    <ol className="divide-y divide-slate-700">
+    <ol className="space-y-2">
       {order.map((id, i) => {
         const p = map.get(id);
         if (!p) return null;
@@ -134,26 +134,43 @@ export function TurnOrder({
         return (
           <li
             key={id}
-            className={`flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 ${
-              isCurrent ? '-mx-2 rounded-xl bg-amber-400/20 px-2 ring-1 ring-amber-300/40' : done ? 'opacity-65' : ''
+            className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
+              isCurrent
+                ? 'border-teal-400/60 bg-slate-700/90 shadow-sm ring-1 ring-teal-400/20'
+                : done
+                  ? 'border-slate-700/60 bg-slate-900/35 opacity-70'
+                  : 'border-slate-700/80 bg-slate-900/50'
             }`}
           >
-            <span className="w-5 text-center text-xs font-semibold tabular-nums text-slate-300">{i + 1}</span>
+            <span
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums ${
+                isCurrent
+                  ? 'bg-teal-400/20 text-teal-200 ring-1 ring-inset ring-teal-400/35'
+                  : 'bg-slate-800 text-slate-300'
+              }`}
+            >
+              {i + 1}
+            </span>
             <Avatar name={p.name} />
             <span className="min-w-0 flex-1 truncate text-base font-medium text-white">
               {p.name}
               {id === meId && (
-                <span className="ml-2 rounded bg-teal-400/25 px-1.5 py-0.5 text-xs font-semibold text-teal-200">
+                <span className="ml-2 rounded bg-teal-400/20 px-1.5 py-0.5 text-xs font-semibold text-teal-200">
                   Kamu
                 </span>
               )}
             </span>
-            {isCurrent && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-slate-950">
+            {isCurrent ? (
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-teal-400 px-3 py-1 text-xs font-bold text-slate-950">
                 <IconMic size={13} /> Bicara
               </span>
+            ) : done ? (
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-teal-300">
+                <IconCheck size={14} /> Selesai
+              </span>
+            ) : (
+              <span className="shrink-0 text-xs font-medium text-slate-400">Menunggu</span>
             )}
-            {done && <IconCheck size={16} className="text-teal-300" />}
           </li>
         );
       })}

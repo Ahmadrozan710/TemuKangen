@@ -373,10 +373,23 @@ function DescribingControls({ state, busy, act }: { state: RoomState; busy: bool
 }
 
 function PointingControls({ state, busy, act }: { state: RoomState; busy: boolean; act: Act }) {
-  const { guesses, players } = state;
+  const { guesses, players, room } = state;
+  const guessedSet = new Set(room.guessed_player_ids ?? []);
+  const activePlayers = players.filter((p) => p.status === 'active');
+  const usedActiveCount = activePlayers.filter((p) => guessedSet.has(p.id)).length;
+  const allUsed = activePlayers.length > 0 && usedActiveCount >= activePlayers.length && guesses.length === 0;
+
   return (
     <Card>
-      <SectionTitle>Sesi menunjuk & verifikasi</SectionTitle>
+      <SectionTitle
+        action={
+          <span className="text-xs font-medium text-slate-300">
+            Sudah menebak: {usedActiveCount}/{activePlayers.length}
+          </span>
+        }
+      >
+        Sesi menunjuk & verifikasi
+      </SectionTitle>
       <GuessQueue
         guesses={guesses}
         players={players}
@@ -423,8 +436,14 @@ function PointingControls({ state, busy, act }: { state: RoomState; busy: boolea
         )}
       />
 
+      {allUsed && (
+        <p className="mt-3 rounded-xl border border-teal-400/40 bg-teal-400/15 px-3.5 py-2 text-center text-xs font-medium text-teal-200">
+          Seluruh pemain aktif sudah menggunakan jatah 1x menebak di sesi ini.
+        </p>
+      )}
+
       <Button
-        variant="secondary"
+        variant={allUsed ? 'primary' : 'secondary'}
         className="mt-3.5"
         disabled={busy}
         onClick={() =>

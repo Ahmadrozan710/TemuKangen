@@ -55,13 +55,13 @@ export function SectionTitle({
 }
 
 const AVATAR_TONES = [
-  'bg-teal-400/25 text-teal-100 ring-teal-300/40',
-  'bg-amber-400/25 text-amber-100 ring-amber-300/40',
-  'bg-sky-400/25 text-sky-100 ring-sky-300/40',
-  'bg-rose-400/25 text-rose-100 ring-rose-300/40',
-  'bg-emerald-400/25 text-emerald-100 ring-emerald-300/40',
-  'bg-indigo-400/25 text-indigo-100 ring-indigo-300/40',
-  'bg-orange-400/25 text-orange-100 ring-orange-300/40',
+  'bg-teal-900 text-teal-200 ring-teal-400/40',
+  'bg-sky-900 text-sky-200 ring-sky-400/40',
+  'bg-indigo-900 text-indigo-200 ring-indigo-400/40',
+  'bg-rose-900 text-rose-200 ring-rose-400/40',
+  'bg-emerald-900 text-emerald-200 ring-emerald-400/40',
+  'bg-amber-900 text-amber-200 ring-amber-400/40',
+  'bg-violet-900 text-violet-200 ring-violet-400/40',
 ];
 
 export function Avatar({ name, dim = false, size = 'md' }: { name: string; dim?: boolean; size?: 'md' | 'lg' }) {

@@ -5,6 +5,7 @@ import {
   errorResponse,
   finishGame,
   GameError,
+  getGuessedIds,
   getGuesses,
   getPlayers,
   getRoom,
@@ -61,6 +62,9 @@ async function handlePlayer(code: string, action: string, body: Body) {
   // action === 'guess'
   if (room.phase !== 'pointing') throw new GameError('Sesi Menunjuk belum dibuka.');
   if (me.status !== 'active') throw new GameError('Kamu sudah tereliminasi, tidak bisa menunjuk.');
+  if (getGuessedIds(room).includes(me.id)) {
+    throw new GameError('Kamu sudah menggunakan kesempatan menebak (maksimal 1 kali per sesi menunjuk).', 409);
+  }
   const targetId = String(body.targetId || '');
   if (targetId === me.id) throw new GameError('Tidak bisa menunjuk diri sendiri.');
   const target = players.find((p) => p.id === targetId);
@@ -93,7 +97,7 @@ async function handleAdmin(code: string, action: string, body: Body) {
       return nextTurn(code, room, body);
     case 'start_pointing':
       if (room.phase !== 'describing') throw new GameError('Bukan fase ciri-ciri.');
-      return updateRoom(code, { phase: 'pointing' });
+      return updateRoom(code, { phase: 'pointing', last_event: null });
     case 'resolve':
       return resolveGuess(code, room, body);
     case 'skip_guess':
@@ -170,7 +174,7 @@ async function nextTurn(code: string, room: RoomRow, body: Body) {
   // Cegah double-tap: abaikan jika index yang dilihat admin sudah usang.
   if (typeof body.expectedTurn === 'number' && body.expectedTurn !== room.current_turn) return;
   if (room.current_turn >= room.turn_order.length - 1) {
-    return updateRoom(code, { phase: 'pointing' });
+    return updateRoom(code, { phase: 'pointing', last_event: null });
   }
   return updateRoom(code, { current_turn: room.current_turn + 1 });
 }
@@ -195,6 +199,9 @@ async function resolveGuess(code: string, room: RoomRow, body: Body) {
     return updateRoom(code);
   }
 
+  const prevGuessed = getGuessedIds(room);
+  const nextGuessed = prevGuessed.includes(guesser.id) ? prevGuessed : [...prevGuessed, guesser.id];
+
   if (body.correct === true) {
     // BENAR: penebak +10, target tereliminasi & katanya terbuka
     const r1 = await db().from('players').update({ score: guesser.score + 10 }).eq('id', guesser.id);
@@ -212,6 +219,7 @@ async function resolveGuess(code: string, room: RoomRow, body: Body) {
       guesserName: guesser.name,
       targetName: target.name,
       word: target.secret_word,
+      guessedIds: nextGuessed,
     };
     const remaining = players.filter((p) => p.status === 'active' && p.id !== target.id);
     if (remaining.length <= 1) {
@@ -232,7 +240,12 @@ async function resolveGuess(code: string, room: RoomRow, body: Body) {
   check(r2.error);
   await delHead();
   return updateRoom(code, {
-    last_event: makeEvent({ type: 'wrong', guesserName: guesser.name, targetName: target.name }),
+    last_event: makeEvent({
+      type: 'wrong',
+      guesserName: guesser.name,
+      targetName: target.name,
+      guessedIds: nextGuessed,
+    }),
   });
 }
 
@@ -249,6 +262,7 @@ async function skipGuess(code: string, room: RoomRow, body: Body) {
       type: 'skip',
       guesserName: players.find((p) => p.id === g.guesser_id)?.name,
       targetName: players.find((p) => p.id === g.target_id)?.name,
+      guessedIds: getGuessedIds(room),
     }),
   });
 }
@@ -270,6 +284,7 @@ async function nextRound(code: string, room: RoomRow) {
     turn_order: order,
     current_turn: 0,
     round: room.round + 1,
+    last_event: null,
   });
 }
 
@@ -326,7 +341,7 @@ async function kick(code: string, room: RoomRow, body: Body) {
 
   // Jika pemain yang di-kick adalah pembicara terakhir di fase ciri-ciri, langsung ke Sesi Menunjuk.
   if (room.phase === 'describing' && idx === room.turn_order.length - 1 && idx === room.current_turn) {
-    return updateRoom(code, { turn_order: order, current_turn: current, phase: 'pointing' });
+    return updateRoom(code, { turn_order: order, current_turn: current, phase: 'pointing', last_event: null });
   }
   return updateRoom(code, { turn_order: order, current_turn: current });
 }
