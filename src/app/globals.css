@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  font-size: 16.5px;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: #0F172A; /* Deep midnight slate */
+  color: #FFFFFF;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-2xl border border-slate-600/80 bg-slate-800 text-white shadow-[0_4px_16px_rgba(0,0,0,0.28)];
+  }
+
+  .surface-inset {
+    @apply rounded-xl border border-slate-600/70 bg-slate-700/60 text-slate-100;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-slate-500 bg-slate-900/90 px-4 py-3 text-lg font-medium text-white outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25;
+  }
+}
